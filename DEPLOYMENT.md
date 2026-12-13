@@ -2,7 +2,7 @@
 
 Node 24. Jalankan `npm ci`, `npm test`, dan `npm run build` dari root repo.
 
-Push branch `feature/*` atau `fix/*` menjalankan verifikasi. Preview otomatis lewat GitHub Actions memerlukan secret repository `VERCEL_TOKEN` milik akun yang sudah memiliki akses proyek Vercel BAYU. Bila secret belum ada, verifikasi tetap berjalan dan deploy preview dilewati dengan pemberitahuan. Integrasi Git Vercel yang sudah terhubung juga dapat membuat preview branch.
+Push ke branch `feature/*` atau `fix/*` dan pull request menjalankan verifikasi. Preview branch dapat dibuat oleh integrasi Git Vercel jika diaktifkan. Deploy production oleh GitHub Actions memerlukan secret repository `VERCEL_TOKEN`.
 
 Production hanya dideploy dari `main` setelah perubahan direview dan digabung. Workflow tidak menggabungkan branch secara otomatis.
 
