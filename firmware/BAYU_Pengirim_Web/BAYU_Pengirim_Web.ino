@@ -420,6 +420,8 @@ void mqttEventCallback(void *, esp_event_base_t, int32_t eventId, void *eventDat
   } else if (eventId == MQTT_EVENT_DISCONNECTED || eventId == MQTT_EVENT_ERROR) {
     mqttConnected = false;
     Serial.println(F("[EMQX CLOUD] Node 1 Terputus. Menjadwalkan coba ulang..."));
+  } else if (eventId == MQTT_EVENT_PUBLISHED) {
+    Serial.printf("[MQTT ACK] id=%d\n", event->msg_id);
   } else if (eventId == MQTT_EVENT_DATA) {
     // Menerima perintah remote via MQTT (misal tombol mute ditekan di Node 2)
     // Commands/configurations fit in one MQTT event; reject fragmented or oversized data.
@@ -573,7 +575,12 @@ void publishTelemetryToDatabase() {
             millis() / 1000,
             (unsigned long)(ESP.getFreeHeap() / 1024));
 
-  esp_mqtt_client_publish(mqttClient, TopicTelemetry, payload, 0, 1, 0);
+  const int messageId = esp_mqtt_client_publish(mqttClient, TopicTelemetry, payload, 0, 1, 0);
+  if (messageId < 0) {
+    Serial.printf("[MQTT TX TEL] GAGAL kode=%d topik=%s\n", messageId, TopicTelemetry);
+  } else {
+    Serial.printf("[MQTT TX TEL] id=%d topik=%s\n", messageId, TopicTelemetry);
+  }
 }
 
 void applyPendingWebConfig() {
@@ -1118,7 +1125,7 @@ void loop() {
                         (currentState == STATE_WIND_WARNING) ? "WASPADA" : "AMAN";
 
     Serial.printf("[NODE 1 -> CLOUD DB:%s] Angin: %4.1f km/h | Arah: %5.1f* (%-2s) [%s] | Status: %-7s | Mute: %s\n",
-                  mqttConnected ? "TERKIRIM" : "OFFLINE",
+                  mqttConnected ? "MQTT ONLINE" : "OFFLINE",
                   liveData.windKmh, liveData.windDeg, liveData.windDir,
                   lastArahSource,
                   stTxt, globalMuted ? "YA" : "TIDAK");
